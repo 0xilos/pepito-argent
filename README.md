@@ -5,6 +5,7 @@ Application de budget personnel en français, dans un seul fichier `index.html`,
 - Quatre questions : revenus, charges fixes, quotidien, objectif d'épargne.
 - Le montant encore disponible ce mois-ci, par jour, avec un carnet de dépenses.
 - Le solde du compte, saisi à la main, qui baisse avec les dépenses notées et l'épargne mise de côté.
+- Un deuxième solde, une fois retirées les dépenses fixes du mois pas encore prélevées.
 - Un curseur d'épargne, la date d'atteinte de l'objectif et des conseils chiffrés.
 
 ## Utilisation

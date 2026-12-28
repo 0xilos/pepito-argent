@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <title>Pepito argent</title>
-<meta name="claude:search" content="Application de budget personnel en français. On y répond à quatre étapes (revenus, dépenses fixes, quotidien, objectif), puis elle affiche ce qu'on peut encore dépenser ce mois-ci, le solde restant sur le compte, un réglage de l'épargne mensuelle, des conseils chiffrés et un carnet de dépenses. Style carte topographique bleu clair, objectif dessiné comme un sommet. Aussi appelée gestion d'argent, budget mensuel, suivi de dépenses, épargne.">
+<meta name="claude:search" content="Application de budget personnel en français. On y répond à quatre étapes (revenus, dépenses fixes, quotidien, objectif), puis elle affiche ce qu'on peut encore dépenser ce mois-ci, le solde du compte avant et après les dépenses fixes, un réglage de l'épargne mensuelle, des conseils chiffrés et un carnet de dépenses. Style carte topographique bleu clair, objectif dessiné comme un sommet. Aussi appelée gestion d'argent, budget mensuel, suivi de dépenses, épargne.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -46,7 +46,8 @@ label{display:block;font-weight:600}label>input,label>select{margin-top:4px;font
 .foot p{line-height:1.2}.foot strong{display:block;font-size:22px;font-weight:800}.foot button{border-color:currentColor}.foot div{display:flex;gap:8px;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:15px;padding:6px 14px;min-height:44px}
 /* accueil */
-.acc{display:flex;justify-content:space-between;align-items:center;gap:12px}.bal{font-size:32px;line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}#bD{font-size:15px;margin-top:4px}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:12px}.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px}.duo span{display:block;font-size:14px;line-height:1.3;color:var(--soft)}fieldset{border:0;margin:0;padding:0}legend{padding:0;font-weight:600}#bP p{font-size:15px}.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:400;border-bottom:1px solid var(--line)}.ck input{width:22px;min-height:22px;height:22px;flex:none;margin:0;accent-color:var(--route)}.ck span{flex:1;overflow-wrap:anywhere}
+#cD{font-size:15px;margin-top:10px}.bal{font-size:clamp(23px,6.4vw,32px);line-height:1.2;font-weight:800;font-variant-numeric:tabular-nums}#bD{font-size:15px;margin-top:4px}
 input[type=range]{accent-color:var(--route);padding:0;border:0;background:none;min-height:44px}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.kp b{display:block;font-size:clamp(19px,4.6vw,27px);line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}.kp span{font-size:14px;color:var(--soft);line-height:1.3;display:block}
 svg{display:block;width:100%;height:auto}svg text{font:600 24px Overpass,sans-serif;fill:var(--ink)}
@@ -74,8 +75,9 @@ svg{display:block;width:100%;height:auto}svg text{font:600 24px Overpass,sans-se
   <div class="two">
    <div><h1 id="hT" style="font-size:clamp(22px,4vw,28px)"></h1><p class="big" id="hN"></p><p id="hD" style="font-size:18px"></p>
     <div class="bar" style="margin:18px 0 6px"><i id="hB"></i></div><p id="hS" class="soft"></p>
-    <div class="panel" style="margin-top:20px"><div class="acc"><div><h2 style="font-size:18px">Sur ton compte</h2><p id="bN" class="bal"></p></div><button id="bE" aria-expanded="false" aria-controls="bF"></button></div><p id="bD" class="soft"></p>
-     <form id="bF" class="stack" autocomplete="off" style="margin-top:14px" hidden><label>Solde affiché par ta banque aujourd'hui<input id="bi" inputmode="text" placeholder="850 (ou -40 à découvert)"></label><p id="be" class="bad" role="alert" hidden></p><button class="go" style="width:100%">Enregistrer le solde</button></form></div></div>
+    <div class="panel" style="margin-top:20px"><div class="acc"><h2 style="font-size:18px">Sur ton compte</h2><button id="bE" aria-expanded="false" aria-controls="bF"></button></div>
+     <div class="duo" id="bG"><div><p id="bN" class="bal"></p><span>en ce moment</span></div><div><p id="cN" class="bal"></p><span>après tes dépenses fixes du mois</span></div></div><p id="cD"></p><p id="bD" class="soft"></p>
+     <form id="bF" class="stack" autocomplete="off" style="margin-top:14px" hidden><label>Solde affiché par ta banque aujourd'hui<input id="bi" inputmode="text" placeholder="850 (ou -40 à découvert)"></label><fieldset id="bP"><legend>Dépenses fixes déjà prélevées ce mois-ci</legend><p class="soft">Elles sont déjà retirées du solde de ta banque. Coche-les pour ne pas les compter deux fois.</p><div id="bL"></div></fieldset><p id="be" class="bad" role="alert" hidden></p><button class="go" style="width:100%">Enregistrer le solde</button></form></div></div>
    <form id="add" class="panel stack" autocomplete="off"><h2 style="font-size:22px">Noter une dépense</h2>
     <div class="f2"><label>Montant<input id="ea" inputmode="decimal" placeholder="12,50"></label><label>Type<select id="ec"></select></label></div>
     <div class="f2"><label>Détail (facultatif)<input id="en" maxlength="80"></label><label>Date (vide = aujourd'hui)<input id="ed" type="date"></label></div>
@@ -139,6 +141,8 @@ function account(p){
  const put=sum(Object.keys(p.moves).filter(m=>(p.movesAt[m]||0)>b.t),m=>num(p.moves[m]));
  return{v:Math.round((b.v-out-put)*100)/100,out,put};
 }
+/* Dépenses fixes du mois pas encore prélevées quand le solde a été saisi. null = solde d'un mois passé, à ressaisir */
+const pending=p=>!p.bal||p.bal.d.slice(0,7)!==ymNow()?null:sum(p.fixed.filter(f=>!(p.bal.paid||[]).includes(f.id)),perM);
 const eta=c=>{const r=c.target-c.saved;if(r<=0)return 0;return c.save>0?Math.ceil(r/c.save):null};
 const span=n=>n<12?n+' mois':(Math.floor(n/12)+(n<24?' an':' ans')+(n%12?' et '+n%12+' mois':''));
 function tips(p,c){
@@ -220,16 +224,27 @@ function draw(){
  $('note').textContent=localOnly?"Tes données sont enregistrées dans ce navigateur seulement. Ouvre la page en étant connecté à Claude pour les retrouver ailleurs.":'Tes données sont enregistrées dans ton espace privé et te suivent sur tes appareils.';
 }
 function drawBal(n){
- const a=account(P);$('bE').textContent=P.bal?'Mettre à jour':'Ajouter mon solde';$('bN').hidden=a===null;
+ const a=account(P),q=pending(P),has=!!P.bal,after=a&&q!==null?Math.round((a.v-q)*100)/100:null;
+ $('bE').textContent=has?'Mettre à jour':'Ajouter mon solde';$('bG').hidden=$('cD').hidden=!has;
  $('bN').textContent=a?eur(a.v,1):'…';$('bN').className='bal'+(a&&a.v<0?' bad':'');
- if(!P.bal){$('bD').textContent="Indique ton solde actuel. Il baissera à chaque dépense que tu notes.";return}
- const since=`Solde de ${eur(P.bal.v,1)} saisi le ${P.bal.d.slice(8)}/${P.bal.d.slice(5,7)}`;
- $('bD').textContent=!a?since+'.':since+(a.out?`, moins ${eur(a.out,1)} de dépenses notées`:'')+(a.put?`${a.out?' et':', moins'} ${eur(a.put,1)} mis de côté`:'')+'. Ta paie et tes prélèvements ne sont pas ajoutés tout seuls : mets le solde à jour quand ils passent.'+(a.v>=0&&n.left>a.v?` Attention, il y a moins sur ton compte que ce que ton budget te laisse dépenser.`:'');
+ $('cN').textContent=after!==null?eur(after,1):a?'À mettre à jour':'…';$('cN').className='bal'+(after<0?' bad':'');
+ if(!has){$('bD').textContent="Indique ton solde actuel. Il baissera à chaque dépense que tu notes.";return}
+ $('cD').textContent=q===null?"C'est un nouveau mois : mets ton solde à jour pour voir ce qu'il restera après tes dépenses fixes."
+  :!P.fixed.some(perM)?"Ajoute tes dépenses fixes dans « Modifier mon budget » pour qu'elles soient retirées ici."
+  :!q?'Toutes tes dépenses fixes du mois sont déjà prélevées.'
+  :`Il reste ${eur(q,1)} de dépenses fixes à prélever ce mois-ci.`+(P.bal.paid?'':' Si certaines sont déjà passées, mets le solde à jour et coche-les.')
+  +(after<0?' Ton compte ne suffit pas pour les couvrir avant ta prochaine rentrée d\'argent.':'');
+ const since=`Solde de ${eur(P.bal.v,1)} saisi le ${P.bal.d.slice(8)}/${P.bal.d.slice(5,7)}`,ref=after??a?.v;
+ $('bD').textContent=!a?since+'.':since+(a.out?`, moins ${eur(a.out,1)} de dépenses notées`:'')+(a.put?`${a.out?' et':', moins'} ${eur(a.put,1)} mis de côté`:'')+'. Mets-le à jour après ta paie ou un prélèvement.'+(ref>=0&&n.left>ref?` Attention, il te restera moins que ce que ton budget te laisse dépenser.`:'');
 }
-function openBal(o){$('bF').hidden=!o;$('bE').setAttribute('aria-expanded',o);$('be').hidden=true}
+const ticks=()=>[...$('bL').querySelectorAll('input:checked')].map(i=>i.value);
+function openBal(o,sel){
+ if(o){const l=P.fixed.filter(perM),on=sel||(pending(P)!==null&&P.bal.paid)||[];$('bP').hidden=!l.length;
+  $('bL').innerHTML=l.map(f=>`<label class="ck"><input type="checkbox" id="bp-${esc(f.id)}" value="${esc(f.id)}" ${on.includes(f.id)?'checked':''}><span>${esc(f.n||'Sans nom')}</span>${eur(perM(f),1)}${+f.f>1?' / mois':''}</label>`).join('')}
+ $('bF').hidden=!o;$('bE').setAttribute('aria-expanded',o);$('be').hidden=true}
 $('bE').onclick=()=>{const o=$('bF').hidden;openBal(o);if(o)$('bi').focus()};
 $('bF').addEventListener('submit',e=>{e.preventDefault();const v=signed($('bi').value);if(v===null){$('be').textContent='Indique ton solde.';$('be').hidden=false;$('bi').focus();return}
- P.bal={v:Math.round(v*100)/100,d:today(),t:Date.now()};$('bi').value='';openBal(false);savePlan();draw();toast('Solde enregistré')});
+ P.bal={v:Math.round(v*100)/100,d:today(),t:Date.now(),paid:ticks()};$('bi').value='';openBal(false);savePlan();draw();toast('Solde enregistré')});
 function slide(c){
  const r=$('sR'),max=Math.max(0,Math.floor(c.avail/5)*5);r.max=max;r.disabled=!max;if(document.activeElement!==r||+r.value!==c.save)r.value=c.save;
  $('sP').textContent=c.avail<=0?"Pour l'instant, tes charges prennent tout. Voici plus bas par où commencer.":c.sugg?`Avec tes chiffres, ${eur(c.sugg)} par mois semble tenable.`:'Même une petite somme compte : commence bas et augmente quand tu peux.';
@@ -272,7 +287,7 @@ function local(){
 }
 let kept=null;
 function got(p){
- if(view==='load'){P=norm(p);if(kept?.D&&kept.view==='wiz'){D=norm(kept.D);step=kept.step|0;show('wiz')}else if(P.done){show('home');if(kept?.e)for(const i in kept.e)if($(i))$(i).value=kept.e[i];if($('bi').value)openBal(true)}else{D=norm(P);step=Math.min(3,P.step|0);show('wiz')}}
+ if(view==='load'){P=norm(p);if(kept?.D&&kept.view==='wiz'){D=norm(kept.D);step=kept.step|0;show('wiz')}else if(P.done){show('home');if(kept?.e)for(const i in kept.e)if($(i))$(i).value=kept.e[i];if(kept?.pd)openBal(true,kept.pd)}else{D=norm(P);step=Math.min(3,P.step|0);show('wiz')}}
  else if(!busy&&p){P=norm(p);draw()}
 }
 async function cloud(){
@@ -285,7 +300,7 @@ async function cloud(){
  store={plan:p=>doc.set(p),put:(ym,i,x)=>col(ym).doc(i).set(x),del:(ym,i)=>col(ym).doc(i).delete(),sub:(ym,f)=>col(ym).onSnapshot(s=>f(s.docs.map(d=>({...d.data(),id:d.id}))),lost)};
  doc.onSnapshot(s=>{if(s.metadata.fromCache&&view==='load')return;clearTimeout(slow);if(!s.metadata.hasPendingWrites)got(s.exists?s.data():null)},lost);
 }
-const H=window.claude?.hot,snap=()=>({view,step,D:view==='wiz'?D:null,e:Object.fromEntries(['ea','ec','en','ed','bi'].map(i=>[i,$(i).value]))});
+const H=window.claude?.hot,snap=()=>({view,step,D:view==='wiz'?D:null,pd:$('bF').hidden?null:ticks(),e:Object.fromEntries(['ea','ec','en','ed','bi'].map(i=>[i,$(i).value]))});
 H?.snapshot?.(snap);
 const start=d=>{kept=d||null;cloud()};
 if(H?.ready)H.ready(start);else start(H?.data);

@@ -1,0 +1,16 @@
+{
+  "nom": "Pépito Argent",
+  "accroche": "Ton budget du mois, clair et simple",
+  "categorie": "Budget",
+  "couleur": "#d6127e",
+  "icone": "android/res/mipmap-xxxhdpi/ic_launcher.png",
+  "apk": "PepitoArgent.apk",
+  "description": "Réponds à quatre questions et vois tout de suite ce que tu peux encore dépenser ce mois-ci. Note tes dépenses au fil de l'eau et suis ton objectif d'épargne. Ton budget reste sur ton téléphone.",
+  "fonctions": [
+    "Ce qu'il te reste ce mois-ci et par jour",
+    "Carnet de dépenses par catégorie",
+    "Curseur d'épargne et date d'atteinte de ton objectif",
+    "Conseils chiffrés avec tes propres montants",
+    "Marche sans réseau, sans compte"
+  ]
+}

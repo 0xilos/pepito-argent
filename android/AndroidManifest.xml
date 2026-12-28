@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="info.pepito.argent" android:versionCode="1" android:versionName="1.0">
+    <uses-sdk android:minSdkVersion="21" android:targetSdkVersion="34"/>
+    <!-- Internet : uniquement pour vérifier s'il existe une nouvelle version -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- allowBackup=false : le budget reste sur le téléphone, il n'est copié nulle part -->
+    <application android:label="Pépito Argent" android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false" android:theme="@style/App">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize" android:screenOrientation="portrait">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

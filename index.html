@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Pepito argent</title>
+<meta name="claude:search" content="Application de budget personnel en français. On y répond à quatre étapes (revenus, dépenses fixes, quotidien, objectif), puis elle affiche ce qu'on peut encore dépenser ce mois-ci, un réglage de l'épargne mensuelle, des conseils chiffrés et un carnet de dépenses. Style carte topographique bleu clair, objectif dessiné comme un sommet. Aussi appelée gestion d'argent, budget mensuel, suivi de dépenses, épargne.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:light-dark(#bfe3ee,#0d1c24);--land:light-dark(#fbfbf2,#162a34);--ink:light-dark(#13242e,#eaf3f2);--soft:light-dark(#46565e,#a9bcc2);--line:light-dark(#13242e2e,#eaf3f22e);--brown:light-dark(#a8551b,#d98a4f);--route:light-dark(#d6127e,#ff5fb0);--on:light-dark(#fff,#1d0512);--field:light-dark(#fff,#0d1c24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--land);color:var(--ink);font:16px/1.5 Overpass,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0}h1{font-size:clamp(32px,6vw,46px);line-height:1.05;font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,4vw,32px);line-height:1.1;font-weight:800}h3{font-size:18px;line-height:1.3;font-weight:800}
+ul{list-style:none}[hidden]{display:none!important}
+.band{padding-block:clamp(24px,4vw,52px);padding-inline:max(16px,calc((100vw - 1080px)/2))}
+.sea{background:var(--sea)}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:28px clamp(28px,5vw,64px);align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}.top b{font-weight:800}
+.soft{color:var(--soft)}.stack>*+*{margin-top:14px}
+button,input,select{font:inherit;color:inherit}
+button{min-height:46px;padding:8px 18px;border:2px solid var(--ink);border-radius:8px;background:transparent;font-weight:600;cursor:pointer}
+button.go{background:var(--route);border-color:var(--route);color:var(--on);font-weight:800}
+button.x{border:0;padding:0;width:44px;flex:none;font-size:22px;font-weight:400;color:var(--soft)}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+input,select{width:100%;min-height:46px;padding:8px 12px;border:1.5px solid var(--soft);border-radius:8px;background:var(--field)}
+label{display:block;font-weight:600}label>input,label>select{margin-top:4px;font-weight:400}
+.num{font-variant-numeric:tabular-nums;text-align:right}
+.big{font-size:clamp(52px,13vw,92px);line-height:1;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;margin-block:6px 8px;overflow-wrap:anywhere}
+.bad{color:var(--route)}
+.bar{height:18px;border-radius:9px;background:var(--line);overflow:hidden;display:flex}.bar i{display:block;height:100%;background:var(--route)}
+.panel{background:var(--land);border-radius:12px;padding:18px}
+.sea .panel input,.sea .panel select{background:var(--field)}
+.f2{display:grid;align-items:end;grid-template-columns:1fr 1fr;gap:12px}
+/* étapes */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:26px;position:relative}
+.steps button{border:0;padding:26px 2px 0;font-size:14px;position:relative;text-align:left;min-height:52px;font-weight:600;border-radius:0}
+.steps button::before{content:"";position:absolute;top:10px;left:0;right:0;border-top:4px dashed var(--soft)}
+.steps button.ok::before{border-top:4px solid var(--route)}
+.steps button::after{content:"";position:absolute;top:3px;left:0;width:18px;height:18px;border-radius:50%;background:var(--sea);border:4px solid var(--soft)}
+.steps button.ok::after,.steps button.on::after{border-color:var(--route)}.steps button.on::after{background:var(--route)}
+.steps button:disabled{opacity:1;color:var(--soft)}
+.wrap{max-width:720px;margin-inline:auto}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 104px 112px 44px;gap:8px;align-items:center;padding-block:8px;border-bottom:1px solid var(--line)}
+.row.s{grid-template-columns:minmax(0,1fr) 130px}
+.foot{position:sticky;bottom:0;background:var(--ink);color:var(--land);padding:12px max(16px,calc((100vw - 720px)/2));display:flex;gap:12px;align-items:center;justify-content:space-between}
+.foot p{line-height:1.2}.foot strong{display:block;font-size:22px;font-weight:800}.foot button{border-color:currentColor}.foot div{display:flex;gap:8px;flex:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:15px;padding:6px 14px;min-height:44px}
+/* accueil */
+input[type=range]{accent-color:var(--route);padding:0;border:0;background:none;min-height:44px}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.kp b{display:block;font-size:clamp(19px,4.6vw,27px);line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}.kp span{font-size:14px;color:var(--soft);line-height:1.3;display:block}
+svg{display:block;width:100%;height:auto}svg text{font:600 24px Overpass,sans-serif;fill:var(--ink)}
+.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding-block:9px}.lines .bar{grid-column:1/-1;height:12px}.lines .bar i{background:var(--brown)}.lines .bar.r i{background:var(--route)}
+.tips li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding-block:18px;border-top:1px solid var(--line)}.tips p{max-width:62ch;grid-column:1}.tips b{grid-column:2;grid-row:1/3;font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;line-height:1.2}.tips b small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.log li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-block:4px}.log span{flex:1;overflow-wrap:anywhere}.log small{display:block;color:var(--soft);font-size:14px}
+.nav{display:flex;align-items:center;gap:6px}.nav span{min-width:8.5em;text-align:center;font-weight:600}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--land);border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;z-index:9}#toast button{border:0;text-decoration:underline;min-height:40px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr) 104px 44px}.row:not(.s) .n{grid-column:1/3;grid-row:1}.row .x{grid-column:3;grid-row:1}.row:not(.s) .a{grid-column:1;grid-row:2}.row .fr{grid-column:2/4;grid-row:2}.foot button{padding-inline:13px}.tips li{grid-template-columns:1fr}.tips b,.tips p{grid-column:1;grid-row:auto;text-align:left}.tips b small{display:inline;margin-left:6px}}
+</style></head><body>
+<main>
+<section id="load" class="band sea" style="min-height:100vh"><h1>Pepito argent</h1><p id="loadmsg" style="margin-top:12px">Ouverture de ton budget…</p></section>
+
+<section id="wiz" hidden>
+ <div class="band sea" style="min-height:calc(100vh - 74px)"><div class="wrap">
+  <nav class="steps" id="steps" aria-label="Étapes"></nav>
+  <div id="q" class="stack"></div>
+ </div></div>
+ <div class="foot"><p><span id="ftl"></span><strong id="ftv"></strong></p><div><button id="back">Retour</button><button id="next" class="go">Continuer</button></div></div>
+</section>
+
+<section id="home" hidden>
+ <div class="band sea">
+  <div class="top"><b>Pepito argent</b><button id="edit">Modifier mon budget</button></div>
+  <div class="two">
+   <div><h1 id="hT" style="font-size:clamp(22px,4vw,28px)"></h1><p class="big" id="hN"></p><p id="hD" style="font-size:18px"></p>
+    <div class="bar" style="margin:18px 0 6px"><i id="hB"></i></div><p id="hS" class="soft"></p></div>
+   <form id="add" class="panel stack" autocomplete="off"><h2 style="font-size:22px">Noter une dépense</h2>
+    <div class="f2"><label>Montant<input id="ea" inputmode="decimal" placeholder="12,50"></label><label>Type<select id="ec"></select></label></div>
+    <div class="f2"><label>Détail (facultatif)<input id="en" maxlength="80"></label><label>Date (vide = aujourd'hui)<input id="ed" type="date"></label></div>
+    <p id="ee" class="bad" role="alert" hidden></p><button class="go" style="width:100%">Ajouter</button></form>
+  </div></div>
+
+ <div class="band"><div class="two">
+   <div class="stack"><h2>Garder des sous chaque mois</h2><p id="sP"></p>
+    <label for="sR">Je mets de côté<input id="sR" type="range" min="0" step="5"></label>
+    <div class="kp"><div><b id="k1"></b><span>épargnés par mois</span></div><div><b id="k2"></b><span>pour vivre par semaine</span></div><div><b id="k3"></b><span>de plus dans un an</span></div></div>
+    <p id="sW" class="bad"></p><button id="sM"></button></div>
+   <figure style="margin:0"><svg id="hill" viewBox="0 0 600 372" role="img" aria-labelledby="gT"></svg><figcaption><h3 id="gT"></h3><p id="gD" class="soft"></p></figcaption></figure>
+ </div></div>
+
+ <div class="band sea"><h2 style="margin-bottom:14px">Ce que tu peux faire maintenant</h2><ul class="tips" id="tips"></ul><p class="soft" style="font-size:14px;margin-top:8px">Les gains sont des estimations calculées avec tes chiffres. Ce sont des repères généraux, pas un conseil financier personnalisé.</p></div>
+
+ <div class="band"><div class="two" style="align-items:start">
+   <div><h2>Où part ton argent</h2><p class="soft" style="margin-top:6px" id="wP"></p><ul class="lines" id="where" style="margin-top:10px"></ul></div>
+   <div><h2>Tes dépenses notées</h2><div class="nav" style="margin:8px 0"><button class="x" id="mp" aria-label="Mois précédent">‹</button><span id="mm"></span><button class="x" id="mn" aria-label="Mois suivant">›</button></div>
+    <ul class="lines" id="cats"></ul><ul class="log" id="log"></ul></div>
+ </div><p class="soft" id="note" style="margin-top:28px;font-size:14px"></p></div>
+</section>
+</main>
+<div id="toast" role="status" hidden><span></span><button hidden>Annuler</button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const num=v=>{if(typeof v==='number')return isFinite(v)?Math.max(0,v):0;const n=parseFloat(String(v??'').replace(/[\s\u00a0\u202f]/g,'').replace(',','.'));return isFinite(n)?Math.max(0,n):0};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const CUR={EUR:['Euro (€)','fr-FR'],CAD:['Dollar canadien ($)','fr-CA'],CHF:['Franc suisse (CHF)','fr-CH'],XOF:['Franc CFA (XOF)','fr-FR'],MAD:['Dirham (MAD)','fr-FR']};
+const CAT={courses:'Courses',restos:'Restos et livraisons',loisirs:'Sorties et loisirs',achats:'Vêtements et achats',sante:'Santé',divers:'Divers'};
+const PRE=[['loyer','Loyer ou prêt immobilier'],['energie','Électricité et chauffage'],['telecom','Internet et téléphone'],['assur','Assurances'],['transport','Transport'],['abo','Abonnements (streaming, sport…)'],['credit','Crédits en cours']];
+const blank=()=>({done:false,step:0,cur:'EUR',salary:'',other:'',payday:'',fixed:PRE.map(([k,n])=>({id:k,k,n,a:'',f:1})),est:{},goal:'',target:'',base:'',save:null,start:'',moves:{}});
+const norm=p=>{const b=blank(),r=Object.assign(b,JSON.parse(JSON.stringify(p||{})));if(!CUR[r.cur])r.cur='EUR';if(!Array.isArray(r.fixed))r.fixed=[];r.est=r.est||{};r.moves=r.moves||{};return r};
+let P=null,D=null,step=0,view='load',months={},seen=null,store=null,localOnly=false;
+const cu=()=>(view==='wiz'?D:P)?.cur||'EUR';
+const eur=(v,d)=>new Intl.NumberFormat(CUR[cu()][1],{style:'currency',currency:cu(),minimumFractionDigits:d&&v%1?2:0,maximumFractionDigits:d?2:0}).format(v||0);
+const pad=n=>String(n).padStart(2,'0'),day=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()),today=()=>day(new Date()),ymNow=()=>today().slice(0,7);
+const shift=(ym,n)=>{const[y,m]=ym.split('-').map(Number);return day(new Date(y,m-1+n,1)).slice(0,7)};
+const mName=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
+const perM=f=>num(f.a)/(f.f||1),sum=(a,f)=>a.reduce((t,x)=>t+f(x),0);
+
+/* ---- calculs ---- */
+function calc(p){
+ const income=num(p.salary)+num(p.other),fixed=sum(p.fixed,perM),est=sum(Object.keys(CAT),k=>num(p.est[k])),avail=income-fixed,margin=avail-est;
+ const sugg=Math.floor((est?Math.max(0,margin*.8):Math.max(0,Math.min(avail,income*.1)))/5)*5;
+ const save=Math.min(p.save==null?sugg:p.save,Math.max(0,avail)),living=Math.max(0,avail-save);
+ const saved=num(p.base)+sum(Object.values(p.moves),num),need=fixed+est,target=num(p.target)||Math.ceil(need*3/50)*50;
+ return{income,fixed,est,avail,margin,sugg,save,living,saved,need,target,auto:!num(p.target)};
+}
+function now(p,c){
+ const t=new Date(),dim=new Date(t.getFullYear(),t.getMonth()+1,0).getDate(),d=t.getDate(),ym=ymNow();
+ const first=p.start&&p.start.slice(0,7)===ym?+p.start.slice(8):1,bud=c.living*(dim-first+1)/dim;
+ const spent=sum((months[ym]||[]).filter(e=>first===1||+e.d.slice(8)>=first),e=>num(e.a)),left=bud-spent,days=dim-d+1;
+ return{dim,days,first,bud,spent,left,ym};
+}
+const eta=c=>{const r=c.target-c.saved;if(r<=0)return 0;return c.save>0?Math.ceil(r/c.save):null};
+const span=n=>n<12?n+' mois':(Math.floor(n/12)+(n<24?' an':' ans')+(n%12?' et '+n%12+' mois':''));
+function tips(p,c){
+ const T=[],k=x=>sum(p.fixed.filter(f=>f.k===x),perM),g=(m)=>[eur(m)+' / mois',eur(m*12)+' par an'];
+ if(c.avail<0)T.push(['Tes dépenses fixes dépassent tes revenus',`Il manque ${eur(-c.avail)} chaque mois avant même les courses. Commence par ta plus grosse charge, et contacte vite ta banque ou tes créanciers pour étaler les paiements.`,[eur(-c.avail),'à trouver par mois']]);
+ else if(c.est&&c.margin<0)T.push(['Ton quotidien dépasse ce qui reste',`Une fois tes charges payées, il te reste ${eur(c.avail)}, mais tu estimes dépenser ${eur(c.est)}. Vise d'abord l'équilibre, l'épargne viendra après.`,[eur(-c.margin),'à trouver par mois']]);
+ if(c.save>0)T.push(['Programme un virement automatique',`Fais partir ${eur(c.save)} vers un compte d'épargne séparé${p.payday?` juste après ta paie du ${+p.payday}`:' le lendemain de ta paie'}. Ce qui part tout de suite ne se dépense pas.`,g(c.save)]);
+ const free=[['restos',.3],['loisirs',.2],['achats',.25],['divers',.2]].map(([i,r])=>[i,num(p.est[i])*r,r]).sort((a,b)=>b[1]-a[1])[0];
+ if(free[1]>=5){const m=eta(c),n=eta({...c,save:c.save+free[1]});T.push([`Réduis « ${CAT[free[0]]} » de ${free[2]*100} %`,`C'est la dépense la plus facile à baisser chez toi.${m&&n&&n<m?` Mis de côté, cet argent te fait atteindre ton objectif ${span(m-n)} plus tôt.`:''}`,g(free[1])])}
+ const abo=k('abo');if(abo>0)T.push(['Fais le tri dans tes abonnements',`Ils te coûtent ${eur(abo*12)} par an. Coupe ceux que tu n'as pas utilisés ce mois-ci. Le gain affiché correspond à un quart en moins.`,g(abo/4)]);
+ const ren=k('telecom')+k('assur')+k('energie');if(ren>0)T.push(['Compare internet, téléphone, assurances et énergie',`Tu y mets ${eur(ren)} par mois. Demande un devis ailleurs, puis montre-le à ton fournisseur actuel. Le gain affiché correspond à 10 % de baisse.`,g(ren*.1)]);
+ const cr=k('credit');if(cr>0)T.push(['Rembourse d’abord le crédit le plus cher','Un crédit à la consommation coûte en général plus que ce que rapporte un livret. Garde une petite réserve, puis attaque celui qui a le taux le plus haut.',[eur(cr),'de crédits par mois']]);
+ const lo=k('loyer');if(c.income&&lo/c.income>.35)T.push(['Ton logement pèse lourd',`Il prend ${Math.round(lo/c.income*100)} % de tes revenus, alors qu'on conseille souvent de rester autour d'un tiers. Vérifie si tu as droit à une aide au logement.`,[Math.round(lo/c.income*100)+' %','de tes revenus']]);
+ if(!c.auto&&c.need&&c.saved<c.need*3)T.push(['Garde une réserve pour les imprévus',`Trois mois de dépenses, c'est ${eur(c.need*3)}. Elle t'évite de prendre un crédit si ta voiture lâche ou si tu perds un revenu.`,[eur(c.saved),'déjà de côté']]);
+ return T;
+}
+
+/* ---- questionnaire ---- */
+const ST=['Revenus','Charges fixes','Quotidien','Objectif'];
+const money=(id,v,l)=>`<input id="${id}" class="num a" inputmode="decimal" placeholder="0" value="${esc(v)}" ${l?`aria-label="${esc(l)}"`:''}>`;
+function fixRow(f){return `<div class="row" data-r="${esc(f.id)}"><input class="n" id="fn-${esc(f.id)}" value="${esc(f.n)}" placeholder="Nom de la dépense" aria-label="Nom de la dépense" maxlength="60">${money('fa-'+f.id,f.a,'Montant')}<select class="fr" id="ff-${esc(f.id)}" aria-label="Fréquence">${[[1,'par mois'],[3,'par trim.'],[12,'par an']].map(([v,t])=>`<option value="${v}" ${+f.f===v?'selected':''}>${t}</option>`).join('')}</select><button class="x" data-del="${esc(f.id)}" aria-label="Retirer cette ligne">×</button></div>`}
+const Q=[
+()=>`<h1>Combien gagnes&#8209;tu par mois ?</h1><p>Mets ce qui arrive vraiment sur ton compte, après impôts et cotisations.</p>
+ <div class="panel stack"><label>Salaire ou revenu principal${money('salary',D.salary)}</label><label>Autres revenus (aides, pension, petits boulots)${money('other',D.other)}</label>
+ <div class="f2"><label>Jour de paie<select id="payday"><option value="">Variable</option>${Array.from({length:31},(_,i)=>`<option ${+D.payday===i+1?'selected':''}>${i+1}</option>`).join('')}</select></label>
+ <label>Monnaie<select id="cur">${Object.entries(CUR).map(([k,v])=>`<option value="${k}" ${D.cur===k?'selected':''}>${v[0]}</option>`).join('')}</select></label></div><p id="qe" class="bad" role="alert"></p></div>`,
+()=>`<h1>Quelles sont tes dépenses fixes ?</h1><p>Celles qui tombent quoi qu'il arrive. Laisse vide ce qui ne te concerne pas.</p>
+ <div class="panel"><div id="rows">${D.fixed.map(fixRow).join('')}</div><button id="addf" style="margin-top:14px">Ajouter une ligne</button></div>`,
+()=>`<h1>Et pour vivre au quotidien ?</h1><p>Une estimation par mois suffit. Regarde ton dernier relevé si tu hésites.</p>
+ <div class="panel">${Object.entries(CAT).map(([k,n])=>`<div class="row s"><label for="e-${k}">${n}</label>${money('e-'+k,D.est[k])}</div>`).join('')}</div>`,
+()=>{const c=calc(D);return `<h1>Pourquoi veux-tu garder des sous ?</h1><p>Avec un but précis, c'est plus facile de tenir.</p>
+ <div class="chips">${['Imprévus','Voyage','Voiture','Logement','Études'].map(g=>`<button data-g="${g}">${g}</button>`).join('')}</div>
+ <div class="panel stack"><label>Mon objectif<input id="goal" maxlength="40" value="${esc(D.goal)}" placeholder="Un voyage, une voiture…"></label>
+ <label>Montant à atteindre${money('target',D.target)}</label><p class="soft">Laisse vide pour viser trois mois de dépenses, soit ${eur(Math.ceil(c.need*3/50)*50)}.</p>
+ <label>Déjà mis de côté${money('base',D.base)}</label></div>`}];
+function foot(){const c=calc(D);$('ftl').textContent=step===0?'Revenus par mois':step===1?'Reste après les charges':'Reste à la fin du mois';const v=step===0?c.income:step===1?c.avail:c.margin;$('ftv').textContent=eur(v)}
+function drawQ(top=true){
+ $('steps').innerHTML=ST.map((s,i)=>`<button data-s="${i}" class="${i<step?'ok':i===step?'on':''}" ${i===step?'aria-current="step"':''} ${!D.done&&i>D.step?'disabled':''}>${s}</button>`).join('');
+ $('q').innerHTML=Q[step]();$('back').textContent=step||!D.done?'Retour':'Annuler';$('back').hidden=!step&&!D.done;
+ $('next').textContent=D.done?'Enregistrer':step===3?'Voir mon budget':'Continuer';foot();if(top)scrollTo(0,0);
+}
+$('q').addEventListener('input',e=>{const t=e.target,i=t.id,m=i.match(/^f([naf])-(.+)$/);
+ if(m){const f=D.fixed.find(x=>x.id===m[2]);if(f)f[m[1]]=m[1]==='f'?+t.value:t.value}
+ else if(i.startsWith('e-'))D.est[i.slice(2)]=t.value;else if(i in D)D[i]=t.value;
+ if($('qe'))$('qe').textContent='';foot()});
+$('q').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='addf'){const f={id:uid(),k:'',n:'',a:'',f:1};D.fixed.push(f);$('rows').insertAdjacentHTML('beforeend',fixRow(f));$('fn-'+f.id).focus()}
+ if(b.dataset.del){const i=D.fixed.findIndex(f=>f.id===b.dataset.del),f=D.fixed[i];if(i<0)return;D.fixed.splice(i,1);b.closest('.row').remove();foot();if(f.a)toast('Ligne retirée',()=>{D.fixed.splice(i,0,f);if(view==='wiz')drawQ(false)})}
+ if(b.dataset.g){D.goal=$('goal').value=b.dataset.g;$('target').focus()}});
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){step=+b.dataset.s;drawQ()}});
+$('back').onclick=()=>{if(step){step--;drawQ()}else if(D.done)show('home')};
+$('next').onclick=async()=>{
+ if(!calc(D).income){step=0;drawQ();$('qe').textContent='Indique au moins un revenu pour continuer.';$('salary').focus();return}
+ const fin=D.done||step===3,n=norm(D);
+ if(!D.done){if(fin){n.done=true;n.start=today()}else n.step=Math.max(D.step,step+1)}
+ if(fin){n.fixed=n.fixed.filter(f=>f.k||f.n||f.a);n.save=n.save==null?calc(n).sugg:n.save}
+ P=n;savePlan();if(fin)show('home');else{D=norm(P);step++;drawQ()}
+};
+
+/* ---- accueil ---- */
+$('ec').innerHTML=Object.entries(CAT).map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
+const bars=(a,max,r)=>a.map(([n,v,x])=>`<li><span>${esc(n)}</span><b>${eur(v)}</b><div class="bar ${r?'r':''}"><i style="width:${Math.min(100,v/max*100)}%"></i></div></li>`).join('');
+const RT='M52 330C150 345 150 262 226 262S292 196 336 206S352 128 396 116';
+$('hill').innerHTML=[150,122,96,71,47,24].map((r,i)=>{const t=i/5,cx=300+96*t,cy=196-80*t;let d='';for(let j=0;j<72;j++){const a=j/72*Math.PI*2,f=r*(1+.1*Math.sin(2*a+1)+.06*Math.sin(3*a+2));d+=(j?'L':'M')+(cx+f*1.6*Math.cos(a)).toFixed(1)+' '+(cy+f*Math.sin(a)).toFixed(1)}return `<path d="${d}Z" fill="${i?'var(--brown)':'var(--sea)'}" fill-opacity="${i?.09:1}" stroke="var(--brown)" stroke-width="${i%2?1.5:2.5}"/>`}).join('')
+ +`<path d="${RT}" fill="none" stroke="var(--route)" stroke-width="4" stroke-dasharray="3 9" stroke-linecap="round"/><path id="rt" d="${RT}" fill="none" stroke="var(--route)" stroke-width="7" stroke-linecap="round"/><path d="M396 116V62l34 13-34 13" fill="var(--route)" stroke="var(--route)" stroke-width="3" stroke-linejoin="round"/><circle id="me" r="11" fill="var(--land)" stroke="var(--route)" stroke-width="6"/><text x="440" y="82" id="hg"></text><text id="hm"></text>`;
+function hill(c){const r=$('rt'),L=r.getTotalLength(),p=c.target?Math.min(1,c.saved/c.target):0,q=r.getPointAtLength(L*p);r.setAttribute('stroke-dasharray',L*p+' '+L*2);r.style.opacity=p?1:0;$('me').setAttribute('cx',q.x);$('me').setAttribute('cy',q.y);$('hg').textContent=eur(c.target);$('hm').textContent=eur(c.saved);$('hm').setAttribute('x',q.x+20);$('hm').setAttribute('y',q.y+(p>.85?34:24))}
+function draw(){
+ if(view!=='home'||!P)return;const c=calc(P),n=now(P,c),over=n.left<0,ym=n.ym;sub(ym);
+ $('hT').textContent=over?'Tu as dépassé ton budget de':'Tu peux encore dépenser';$('hN').textContent=eur(Math.abs(n.left));$('hN').className='big'+(over?' bad':'');
+ $('hD').textContent=over?`Il reste ${n.days} jour${n.days>1?'s':''} avant la fin du mois. Freine les achats qui peuvent attendre.`:`Soit ${eur(n.left/n.days)} par jour jusqu'au ${n.dim} ${new Date().toLocaleDateString('fr-FR',{month:'long'})}.`;
+ $('hB').style.width=(n.bud?Math.min(100,n.spent/n.bud*100):n.spent?100:0)+'%';
+ $('hS').textContent=`${eur(n.spent)} dépensés sur ${eur(n.bud)}, charges et épargne déjà retirées.`+(n.first>1?` Ce premier mois est compté à partir du ${n.first}.`:'');
+ slide(c);
+ $('tips').innerHTML=tips(P,c).map(([t,x,g])=>`<li><h3>${esc(t)}</h3><b>${esc(g[0])}<small>${esc(g[1])}</small></b><p>${esc(x)}</p></li>`).join('')||'<li><p>Ajoute tes charges et ton quotidien pour recevoir des conseils chiffrés.</p></li>';
+ const w=[...P.fixed.map(f=>[f.n||'Sans nom',perM(f)]),...Object.entries(CAT).map(([k,t])=>[t+' (estimé)',num(P.est[k])])].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
+ $('wP').textContent=`${eur(c.income)} de revenus, ${eur(c.fixed)} de charges fixes et ${eur(c.est)} de quotidien estimé par mois.`;
+ $('where').innerHTML=bars(w,w[0]?.[1]||1);
+ drawLog();
+ $('note').textContent=localOnly?"Tes données sont enregistrées dans ce navigateur seulement. Ouvre la page en étant connecté à Claude pour les retrouver ailleurs.":'Tes données sont enregistrées dans ton espace privé et te suivent sur tes appareils.';
+}
+function slide(c){
+ const r=$('sR'),max=Math.max(0,Math.floor(c.avail/5)*5);r.max=max;r.disabled=!max;if(document.activeElement!==r||+r.value!==c.save)r.value=c.save;
+ $('sP').textContent=c.avail<=0?"Pour l'instant, tes charges prennent tout. Voici plus bas par où commencer.":c.sugg?`Avec tes chiffres, ${eur(c.sugg)} par mois semble tenable.`:'Même une petite somme compte : commence bas et augmente quand tu peux.';
+ $('k1').textContent=eur(c.save);$('k2').textContent=eur(c.living*12/52);$('k3').textContent='+'+eur(c.save*12);
+ $('sW').textContent=c.est&&c.avail>0&&c.living<c.est?`Il faudrait dépenser ${eur(c.est-c.living)} de moins que ton quotidien estimé.`:'';
+ const m=ymNow(),mv=num(P.moves[m]);$('sM').textContent=mv?`${eur(mv)} mis de côté ce mois-ci. Annuler`:`J'ai mis ${eur(c.save)} de côté ce mois-ci`;$('sM').disabled=!mv&&!c.save;
+ const e=eta(c);$('gT').textContent=P.goal||(c.auto?'Réserve pour les imprévus':'Mon objectif');
+ $('gD').textContent=!c.target?'Ajoute un montant à atteindre.':e===0?'Objectif atteint, bravo !':e==null?`Il manque ${eur(c.target-c.saved)}. Mets un peu de côté pour avancer.`:`Encore ${eur(c.target-c.saved)}. À ce rythme, tu y es en ${mName(shift(m,e))}, dans ${span(e)}.`;
+ hill(c);
+}
+function drawLog(){
+ seen=seen||ymNow();sub(seen);const l=months[seen];$('mm').textContent=mName(seen);$('mn').disabled=seen>=ymNow();
+ if(!l){$('cats').innerHTML='';$('log').innerHTML='<li><span class="soft">Chargement…</span></li>';return}
+ const t=Object.keys(CAT).map(k=>[CAT[k],sum(l.filter(e=>e.c===k),e=>num(e.a))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);$('cats').innerHTML=bars(t,t[0]?.[1]||1,1);
+ $('log').innerHTML=[...l].sort((a,b)=>b.d.localeCompare(a.d)||(b.t||0)-(a.t||0)).map(e=>`<li><span>${esc(e.n||CAT[e.c]||'Dépense')}<small>${esc(e.d.slice(8)+'/'+e.d.slice(5,7))}${e.n?', '+esc(CAT[e.c]||''):''}</small></span><b>${eur(num(e.a),1)}</b><button class="x" data-x="${esc(e.id)}" aria-label="Supprimer">×</button></li>`).join('')||'<li><span class="soft">Rien de noté pour ce mois.</span></li>';
+}
+$('sR').addEventListener('input',e=>{P.save=+e.target.value;slide(calc(P))});
+$('sR').addEventListener('change',()=>{savePlan();draw()});
+$('sM').onclick=()=>{const m=ymNow();if(num(P.moves[m]))delete P.moves[m];else P.moves[m]=calc(P).save;savePlan();draw()};
+$('edit').onclick=()=>{D=norm(P);step=0;show('wiz')};
+$('mp').onclick=()=>{seen=shift(seen,-1);drawLog()};$('mn').onclick=()=>{seen=shift(seen,1);drawLog()};
+$('add').addEventListener('submit',e=>{e.preventDefault();const a=Math.round(num($('ea').value)*100)/100,d=$('ed').value||today(),bad=!a?'Indique un montant.':d>today()?'Cette date est dans le futur.':'';
+ $('ee').hidden=!bad;$('ee').textContent=bad;if(bad){$(a?'ed':'ea').focus();return}
+ const x={a,c:$('ec').value,n:$('en').value.trim(),d,t:Date.now()};put(uid(),x);$('ea').value=$('en').value=$('ed').value='';seen=d.slice(0,7);drawLog();toast(eur(a,1)+' noté')});
+$('log').addEventListener('click',e=>{const id=e.target.dataset.x;if(!id)return;const x=months[seen].find(q=>q.id===id);if(!x)return;const{id:_,...o}=x;fail(store.del(o.d.slice(0,7),id));toast('Dépense supprimée',()=>put(id,o))});
+const put=(id,x)=>fail(store.put(x.d.slice(0,7),id,x));
+
+/* ---- enregistrement ---- */
+let tt;function toast(m,undo){const t=$('toast'),b=t.lastElementChild;t.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?7000:2500)}
+const fail=p=>Promise.resolve(p).catch(()=>toast("Pas enregistré. Vérifie ta connexion et réessaie."));
+let busy=false,again=false;
+async function savePlan(){if(busy){again=true;return}busy=true;do{again=false;await fail(store.plan(JSON.parse(JSON.stringify(P))))}while(again);busy=false}
+const subs={};function sub(ym){if(subs[ym]||!store)return;subs[ym]=1;store.sub(ym,l=>{months[ym]=l.filter(e=>e&&typeof e.d==='string');draw()})}
+function show(v){view=v;for(const i of['load','wiz','home'])$(i).hidden=i!==v;if(v==='wiz')drawQ();if(v==='home'){draw();scrollTo(0,0)}}
+function local(){
+ localOnly=true;const K='pepito:',rd=(k,z)=>{try{return JSON.parse(localStorage.getItem(K+k))??z}catch{return z}},wr=(k,v)=>localStorage.setItem(K+k,JSON.stringify(v)),cb={};
+ const ch=async(ym,f)=>{const o=rd(ym,{});f(o);wr(ym,o);cb[ym]?.(ls(o))},ls=o=>Object.entries(o).map(([id,x])=>({...x,id}));
+ store={plan:async p=>wr('plan',p),put:(ym,id,x)=>ch(ym,o=>o[id]=x),del:(ym,id)=>ch(ym,o=>delete o[id]),sub:(ym,f)=>{cb[ym]=f;queueMicrotask(()=>f(ls(rd(ym,{}))))}};
+ got(rd('plan',null));
+}
+let kept=null;
+function got(p){
+ if(view==='load'){P=norm(p);if(kept?.D&&kept.view==='wiz'){D=norm(kept.D);step=kept.step|0;show('wiz')}else if(P.done){show('home');if(kept?.e)for(const i in kept.e)if($(i))$(i).value=kept.e[i]}else{D=norm(P);step=Math.min(3,P.step|0);show('wiz')}}
+ else if(!busy&&p){P=norm(p);draw()}
+}
+async function cloud(){
+ const C=window.claude;if(!C?.use)return local();
+ const slow=setTimeout(()=>{$('loadmsg').textContent="Tes données mettent du temps à répondre. Vérifie ta connexion, la page s'ouvrira toute seule."},10000);
+ const[db,user]=await Promise.all([C.use('db'),C.use('user')]).catch(()=>[]),id=await user?.id?.();
+ if(!db||!id){clearTimeout(slow);return local()}
+ const doc=db.doc(`data/users/${id}/plan`),col=ym=>db.collection(`data/users/${id}/depenses/${ym}`);
+ const lost=()=>{clearTimeout(slow);if(view==='load')$('loadmsg').textContent="Impossible d'ouvrir tes données. Recharge la page pour réessayer.";else toast('Connexion perdue. Recharge la page avant de continuer.')};
+ store={plan:p=>doc.set(p),put:(ym,i,x)=>col(ym).doc(i).set(x),del:(ym,i)=>col(ym).doc(i).delete(),sub:(ym,f)=>col(ym).onSnapshot(s=>f(s.docs.map(d=>({...d.data(),id:d.id}))),lost)};
+ doc.onSnapshot(s=>{if(s.metadata.fromCache&&view==='load')return;clearTimeout(slow);if(!s.metadata.hasPendingWrites)got(s.exists?s.data():null)},lost);
+}
+const H=window.claude?.hot,snap=()=>({view,step,D:view==='wiz'?D:null,e:Object.fromEntries(['ea','ec','en','ed'].map(i=>[i,$(i).value]))});
+H?.snapshot?.(snap);
+const start=d=>{kept=d||null;cloud()};
+if(H?.ready)H.ready(start);else start(H?.data);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+}</script></body></html>
